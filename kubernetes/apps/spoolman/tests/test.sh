@@ -11,6 +11,7 @@ dep=$(echo "$built" | yq e 'select(.kind == "Deployment" and .metadata.name == "
 echo "$dep" | yq e '.spec.template.spec.containers[0].image' - | grep -Eq '^ghcr\.io/donkie/spoolman:[0-9.]+@sha256:[0-9a-f]{64}$' || { echo "FAIL: image must be pinned by tag and digest"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.strategy.type' -)" = "Recreate" ] || { echo "FAIL: RWO volume needs Recreate"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.enableServiceLinks' -)" = "false" ] || { echo "FAIL: service-link env vars must be off"; exit 1; }
+[ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "SPOOLMAN_LEGACY_CLIENT") | .value' -)" = "true" ] || { echo "FAIL: legacy client must be on (new Svelte UI add-spool dialog is broken)"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.securityContext.fsGroup' -)" = "1000" ] || { echo "FAIL: fsGroup 1000 needed for app user"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].volumeMounts[0].mountPath' -)" = "/home/app/.local/share/spoolman" ] || { echo "FAIL: data must mount at /home/app/.local/share/spoolman"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].resources.limits.memory' -)" != "null" ] || { echo "FAIL: memory limit missing"; exit 1; }

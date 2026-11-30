@@ -24,6 +24,8 @@ spec:
           env:
             - name: TZ
               value: America/Sao_Paulo
+            - name: SPOOLMAN_LEGACY_CLIENT
+              value: "true"
           ports:
             - containerPort: 8000
           readinessProbe:
