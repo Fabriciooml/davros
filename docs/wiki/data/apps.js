@@ -821,6 +821,34 @@ window.WIKI_APPS = {
     },
     {
       "category": "apps",
+      "description": "3D-printer filament spool inventory and usage tracker.",
+      "hosts": [
+        {
+          "host": "spoolman.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "ghcr.io/donkie/spoolman",
+          "tag": "0.27.1"
+        }
+      ],
+      "lan": true,
+      "name": "spoolman",
+      "namespace": "spoolman",
+      "public": false,
+      "stateful": true,
+      "storage": [
+        {
+          "name": "spoolman-data",
+          "size": "1Gi"
+        }
+      ]
+    },
+    {
+      "category": "apps",
       "description": "Self-hosted Bitwarden-compatible password manager.",
       "hosts": [
         {

@@ -222,6 +222,10 @@
         icon: mdi-map
         href: https://mapa.local.fabriciooml.dev
         siteMonitor: https://mapa.local.fabriciooml.dev
+    - Spoolman:
+        icon: mdi-printer-3d-nozzle
+        href: https://spoolman.local.fabriciooml.dev
+        siteMonitor: http://spoolman.spoolman.svc.cluster.local
     - Samsa:
         icon: mdi-bug
         href: https://samsa.local.fabriciooml.dev
