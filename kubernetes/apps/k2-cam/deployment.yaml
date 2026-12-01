@@ -15,7 +15,7 @@ spec:
       labels:
         app: k2-cam
       annotations:
-        fabriciooml.dev/image-digest: sha256:0000000000000000000000000000000000000000000000000000000000000000 # {"$imagepolicy": "flux-system:k2-cam:digest"}
+        fabriciooml.dev/image-digest: sha256:e86bb91391d3fdf7e426d3bed181055279e6b1b23bb8b3c38b5e219c62d395c9 # {"$imagepolicy": "flux-system:k2-cam:digest"}
     spec:
       enableServiceLinks: false
       containers:
