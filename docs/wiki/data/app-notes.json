@@ -13,6 +13,7 @@
   "grocy": {"category": "apps", "description": "Pantry stock, expiry and shopping list."},
   "homepage": {"category": "apps", "description": "LAN start page (gethomepage) with a tile and status dot for every app, plus live widgets where an API key is set. Config lives as files in kubernetes/apps/homepage/config; LAN only."},
   "jellyfin": {"category": "media", "description": "Media server for movies and shows with GPU transcoding."},
+  "k2-cam": {"category": "own apps", "description": "Creality K2 Pro camera as MJPEG/snapshot HTTP endpoints for Fluidd and Home Assistant. Own app; follows new image builds. LAN only, no auth."},
   "kafka": {"category": "data", "description": "Single-broker Apache Kafka with a Kafka UI for browsing topics."},
   "mapa": {"category": "own apps", "description": "Nosso Mapa: shared map app, frontend plus backend. Own app; follows new image builds."},
   "mealie": {"category": "apps", "description": "Recipe manager and meal planner."},

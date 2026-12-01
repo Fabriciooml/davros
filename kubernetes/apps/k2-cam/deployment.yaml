@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k2-cam
+  namespace: k2-cam
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: k2-cam
+  template:
+    metadata:
+      labels:
+        app: k2-cam
+      annotations:
+        fabriciooml.dev/image-digest: sha256:0000000000000000000000000000000000000000000000000000000000000000 # {"$imagepolicy": "flux-system:k2-cam:digest"}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: k2-cam
+          image: ghcr.io/fabriciooml/k2-pro-fix-cam:main
+          imagePullPolicy: Always
+          env:
+            - name: PRINTER_IP
+              value: "192.168.31.45"
+            - name: PRINTER_PROTOCOL
+              value: token
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 15
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 25m
+              memory: 96Mi
+            limits:
+              memory: 256Mi

@@ -383,6 +383,29 @@ window.WIKI_APPS = {
       ]
     },
     {
+      "category": "own apps",
+      "description": "Creality K2 Pro camera as MJPEG/snapshot HTTP endpoints for Fluidd and Home Assistant. Own app; follows new image builds. LAN only, no auth.",
+      "hosts": [
+        {
+          "host": "k2cam.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": false,
+          "repo": "ghcr.io/fabriciooml/k2-pro-fix-cam",
+          "tag": "main"
+        }
+      ],
+      "lan": true,
+      "name": "k2-cam",
+      "namespace": "k2-cam",
+      "public": false,
+      "stateful": false,
+      "storage": []
+    },
+    {
       "category": "data",
       "description": "Single-broker Apache Kafka with a Kafka UI for browsing topics.",
       "hosts": [

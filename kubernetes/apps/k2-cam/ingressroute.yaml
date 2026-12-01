@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: k2-cam
+  namespace: k2-cam
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`k2cam.local.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: k2-cam
+          port: 80
+  tls: {}

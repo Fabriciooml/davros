@@ -16,6 +16,7 @@ resources:
   - grocy
   - homepage
   - jellyfin
+  - k2-cam
   - kafka
   - mapa
   - mealie
