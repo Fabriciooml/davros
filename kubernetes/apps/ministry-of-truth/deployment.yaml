@@ -16,7 +16,7 @@ spec:
       labels:
         app: ministry-of-truth
       annotations:
-        fabriciooml.dev/image-digest: sha256:20c81087a76005eb3917788a3e469e44a134d7a560b7caf76988bef5bbaca906 # {"$imagepolicy": "flux-system:ministry-of-truth:digest"}
+        fabriciooml.dev/image-digest: sha256:ec6556d6d9195f0e5775f715590ed1fc1f05e3e8f49598af732ea6fa48d404e5 # {"$imagepolicy": "flux-system:ministry-of-truth:digest"}
     spec:
       enableServiceLinks: false
       securityContext:
