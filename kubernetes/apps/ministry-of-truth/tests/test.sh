@@ -9,7 +9,7 @@ echo "$built" | kubeconform -strict -ignore-missing-schemas -skip Secret -summar
 dep=$(echo "$built" | yq e 'select(.kind == "Deployment" and .metadata.name == "ministry-of-truth")' -)
 [ -n "$dep" ] || { echo "FAIL: no Deployment ministry-of-truth"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.strategy.type' -)" = "Recreate" ] || { echo "FAIL: RWO volume needs Recreate"; exit 1; }
-[ "$(echo "$dep" | yq e '.spec.replicas' -)" = "1" ] || { echo "FAIL: single replica (SQLite + RWO PVC)"; exit 1; }
+[ "$(echo "$dep" | yq e '.spec.replicas' -)" = "1" ] || { echo "FAIL: single replica (in-process scheduler + RWO PVC)"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].image' -)" = "ghcr.io/fabriciooml/ministry_of_truth:main" ] || { echo "FAIL: image must follow :main"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].imagePullPolicy' -)" = "Always" ] || { echo "FAIL: must pull Always"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.enableServiceLinks' -)" = "false" ] || { echo "FAIL: must disable service-link env vars"; exit 1; }
@@ -19,7 +19,7 @@ dep=$(echo "$built" | yq e 'select(.kind == "Deployment" and .metadata.name == "
 grep -Eq '^[[:space:]]+fabriciooml\.dev/image-digest: sha256:[0-9a-f]{64} # \{"\$imagepolicy": "flux-system:ministry-of-truth:digest"\}$' deployment.yaml || { echo "FAIL: digest marker missing"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "TZ") | .value' -)" = "America/Sao_Paulo" ] || { echo "FAIL: TZ"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "DATA_DIR") | .value' -)" = "/data" ] || { echo "FAIL: DATA_DIR"; exit 1; }
-for k in FERNET_KEY SESSION_SECRET SONARR_KEY RADARR_KEY; do
+for k in DATABASE_URL FERNET_KEY SESSION_SECRET SONARR_KEY RADARR_KEY; do
   [ "$(echo "$dep" | yq e ".spec.template.spec.containers[0].env[] | select(.name == \"$k\") | .valueFrom.secretKeyRef.name" -)" = "ministry-of-truth-secrets" ] || { echo "FAIL: $k must come from the secret"; exit 1; }
   [ "$(echo "$dep" | yq e ".spec.template.spec.containers[0].env[] | select(.name == \"$k\") | .valueFrom.secretKeyRef.key" -)" = "$k" ] || { echo "FAIL: $k must reference key $k"; exit 1; }
 done
