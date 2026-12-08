@@ -28,6 +28,8 @@ spec:
               value: "002"
             - name: TZ
               value: America/Sao_Paulo
+            - name: HOLYARRS_ALLOWED_HOSTS
+              value: holyarrs.local.fabriciooml.dev
           ports:
             - containerPort: 6262
           readinessProbe:

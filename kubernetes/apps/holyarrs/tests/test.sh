@@ -12,7 +12,7 @@ dep=$(echo "$built" | yq e 'select(.kind == "Deployment" and .metadata.name == "
 echo "$dep" | yq e '.spec.template.spec.containers[0].image' - | grep -Eq '^holyarrs/holyarrs:1\.3\.32@sha256:[0-9a-f]{64}$' || { echo "FAIL: image must be pinned to 1.3.32 with a digest"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.strategy.type' -)" = "Recreate" ] || { echo "FAIL: RWO volume needs Recreate"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.enableServiceLinks' -)" = "false" ] || { echo "FAIL: service-link env vars must be off"; exit 1; }
-for kv in PUID=1000 PGID=1000 UMASK=002 TZ=America/Sao_Paulo; do
+for kv in PUID=1000 PGID=1000 UMASK=002 TZ=America/Sao_Paulo HOLYARRS_ALLOWED_HOSTS=holyarrs.local.fabriciooml.dev; do
   k=${kv%%=*}
   v=${kv#*=}
   [ "$(echo "$dep" | yq e ".spec.template.spec.containers[0].env[] | select(.name == \"$k\") | .value" -)" = "$v" ] || { echo "FAIL: $k must be $v"; exit 1; }
