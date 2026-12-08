@@ -332,6 +332,34 @@
       ]
     },
     {
+      "category": "media",
+      "description": "All-in-one arr app (shows, movies, music, requests, subtitles). Trial alongside the existing arr stack.",
+      "hosts": [
+        {
+          "host": "holyarrs.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "holyarrs/holyarrs",
+          "tag": "1.3.32"
+        }
+      ],
+      "lan": true,
+      "name": "holyarrs",
+      "namespace": "arr",
+      "public": false,
+      "stateful": true,
+      "storage": [
+        {
+          "name": "holyarrs-config",
+          "size": "2Gi"
+        }
+      ]
+    },
+    {
       "category": "apps",
       "description": "LAN start page (gethomepage) with a tile and status dot for every app, plus live widgets where an API key is set. Config lives as files in kubernetes/apps/homepage/config; LAN only.",
       "hosts": [

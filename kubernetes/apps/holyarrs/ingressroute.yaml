@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: holyarrs
+  namespace: arr
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`holyarrs.local.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: holyarrs
+          port: 6262
+  tls: {}

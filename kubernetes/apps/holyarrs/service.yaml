@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: holyarrs
+  namespace: arr
+spec:
+  selector:
+    app: holyarrs
+  ports:
+    - name: http
+      port: 6262
+      targetPort: 6262
