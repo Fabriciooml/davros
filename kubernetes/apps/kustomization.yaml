@@ -29,6 +29,8 @@ resources:
   - prowlarr
   - qbittorrent
   - radarr
+  - releasetracker
+  - renovate
   - samsa
   - securo
   - sonarr

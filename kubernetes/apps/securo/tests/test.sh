@@ -9,8 +9,11 @@ echo "$built" | kubeconform -strict -ignore-missing-schemas -skip Secret -summar
 fail() { echo "FAIL: $1"; exit 1; }
 dep() { echo "$built" | yq e "select(.kind == \"Deployment\" and .metadata.name == \"$1\")" -; }
 
-PG='pgvector/pgvector:pg16@sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f'
-REDIS='redis:8-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483'
+# images must be <repo>:<tag>@sha256:<digest>; the exact tag is not asserted (version bumps must not touch tests)
+PG_RE='^pgvector/pgvector:[^@]+@sha256:[0-9a-f]{64}$'
+REDIS_RE='^redis:[^@]+@sha256:[0-9a-f]{64}$'
+BACKEND_RE='^ghcr\.io/securo-finance/securo-backend:[^@]+@sha256:[0-9a-f]{64}$'
+FRONTEND_RE='^ghcr\.io/securo-finance/securo-frontend:[^@]+@sha256:[0-9a-f]{64}$'
 
 # every Deployment: Recreate, 1 replica, no service links, digest-pinned images
 for d in db redis backend celery-worker celery-beat frontend; do
@@ -29,14 +32,14 @@ done
 
 # db
 db=$(dep db)
-[ "$(echo "$db" | yq e '.spec.template.spec.containers[0].image' -)" = "$PG" ] || fail "db image must be the pinned pgvector"
+echo "$db" | yq e '.spec.template.spec.containers[0].image' - | grep -Eq "$PG_RE" || fail "db image must be the pinned pgvector"
 [ "$(echo "$db" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "POSTGRES_DB") | .value' -)" = "securo" ] || fail "POSTGRES_DB must be securo"
 [ "$(echo "$db" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "POSTGRES_PASSWORD") | .valueFrom.secretKeyRef.name' -)" = "securo-secrets" ] || fail "db password from securo-secrets"
 [ "$(echo "$db" | yq e '.spec.template.spec.volumes[] | select(.name == "data") | .persistentVolumeClaim.claimName' -)" = "securo-db" ] || fail "db data PVC securo-db"
 [ "$(echo "$db" | yq e '.spec.template.spec.containers[0].readinessProbe.exec.command | join(" ")' -)" = "pg_isready -h 127.0.0.1 -U postgres -d securo" ] || fail "db readiness must be pg_isready over TCP"
 
 # redis
-[ "$(dep redis | yq e '.spec.template.spec.containers[0].image' -)" = "$REDIS" ] || fail "redis image must be the pinned one"
+dep redis | yq e '.spec.template.spec.containers[0].image' - | grep -Eq "$REDIS_RE" || fail "redis image must be the pinned one"
 
 # services
 for s in "db 5432" "redis 6379"; do
@@ -67,10 +70,10 @@ for kv in DEBUG=false AGENTS_ENABLED=false PLUGINS_ENABLED=false OIDC_ENABLED=fa
   [ "$(echo "$cm" | yq e ".data.${kv%%=*}" -)" = "${kv#*=}" ] || fail "securo-config ${kv%%=*} must be ${kv#*=}"
 done
 
-BACKEND='ghcr.io/securo-finance/securo-backend:0.23.0@sha256:13e9187d2a89f9724776df4ebb92afa56d159eb947ca57cb8c7d1e5d6f6d1277'
 
 be=$(dep backend)
-[ "$(echo "$be" | yq e '.spec.template.spec.containers[0].image' -)" = "$BACKEND" ] || fail "backend image pin"
+BACKEND=$(echo "$be" | yq e '.spec.template.spec.containers[0].image' -)
+echo "$BACKEND" | grep -Eq "$BACKEND_RE" || fail "backend image pin"
 [ "$(echo "$be" | yq e '.spec.template.spec.initContainers[0].image' -)" = "$BACKEND" ] || fail "migrate init image pin"
 [ "$(echo "$be" | yq e '.spec.template.spec.initContainers[0].command | join(" ")' -)" = "alembic upgrade head" ] || fail "init container must run alembic upgrade head"
 [ "$(echo "$be" | yq e '.spec.template.spec.containers[0].readinessProbe.httpGet.path' -)" = "/api/health" ] || fail "backend probe /api/health"
@@ -98,9 +101,8 @@ done
 [ "$(dep celery-beat | yq e '.spec.template.spec.containers[0].command | join(" ")' -)" = "celery -A app.worker beat --loglevel=info" ] || fail "beat command"
 [ "$(echo "$built" | yq e 'select(.kind == "Service" and .metadata.name == "backend") | .spec.ports[0].port' -)" = "8000" ] || fail "Service backend 8000"
 
-FRONTEND='ghcr.io/securo-finance/securo-frontend:0.23.0@sha256:51854f000ee0ebf76deff9e68f95b8564f8cbb2d7c2ec9bc0be1ea3041dffd7d'
 fe=$(dep frontend)
-[ "$(echo "$fe" | yq e '.spec.template.spec.containers[0].image' -)" = "$FRONTEND" ] || fail "frontend image pin"
+echo "$fe" | yq e '.spec.template.spec.containers[0].image' - | grep -Eq "$FRONTEND_RE" || fail "frontend image pin"
 [ "$(echo "$fe" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "BACKEND_URL") | .value' -)" = "http://backend.securo.svc.cluster.local:8000" ] || fail "frontend BACKEND_URL must be the FQDN (nginx resolver ignores search domains)"
 [ "$(echo "$fe" | yq e '.spec.template.spec.containers[0].readinessProbe.httpGet.port' -)" = "8080" ] || fail "frontend probe 8080"
 [ "$(echo "$built" | yq e 'select(.kind == "Service" and .metadata.name == "frontend") | .spec.ports[0].port' -)" = "8080" ] || fail "Service frontend 8080"

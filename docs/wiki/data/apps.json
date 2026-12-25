@@ -655,7 +655,7 @@
         {
           "pinned": true,
           "repo": "dpage/pgadmin4",
-          "tag": "digest"
+          "tag": "9.18.0"
         },
         {
           "pinned": true,
@@ -762,6 +762,52 @@
           "size": "2Gi"
         }
       ]
+    },
+    {
+      "category": "apps",
+      "description": "Read-only release tracker: versions and changelogs of third-party services, Telegram notices for new stable releases. Executors unused; Flux and Renovate own all changes.",
+      "hosts": [
+        {
+          "host": "releases.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "ghcr.io/dalamudx/releasetracker",
+          "tag": "1.2.7"
+        }
+      ],
+      "lan": true,
+      "name": "releasetracker",
+      "namespace": "releasetracker",
+      "public": false,
+      "stateful": true,
+      "storage": [
+        {
+          "name": "releasetracker-data",
+          "size": "2Gi"
+        }
+      ]
+    },
+    {
+      "category": "apps",
+      "description": "Self-hosted Renovate: daily CronJob that opens dependency-bump PRs against the davros repo on Saturdays; nothing automerged.",
+      "hosts": [],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "ghcr.io/renovatebot/renovate",
+          "tag": "45.53.0"
+        }
+      ],
+      "lan": false,
+      "name": "renovate",
+      "namespace": "renovate",
+      "public": false,
+      "stateful": false,
+      "storage": []
     },
     {
       "category": "own apps",
