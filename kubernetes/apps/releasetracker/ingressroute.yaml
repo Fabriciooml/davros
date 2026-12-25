@@ -1,0 +1,15 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: releasetracker
+  namespace: releasetracker
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`releases.local.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: releasetracker
+          port: 80
+  tls: {}

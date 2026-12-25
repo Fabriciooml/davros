@@ -1,0 +1,68 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
+  "timezone": "America/Sao_Paulo",
+  "schedule": ["on saturday"],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "automerge": false,
+  "platformAutomerge": false,
+  "labels": ["dependencies"],
+  "commitMessagePrefix": "chore(deps):",
+  "ignorePaths": ["kubernetes/flux-system/flux-system/**", "docs/**"],
+  "enabledManagers": ["flux", "kubernetes", "terraform", "custom.regex"],
+  "flux": {
+    "managerFilePatterns": ["/^kubernetes/(apps|infrastructure|infrastructure-configs)/.+\\.ya?ml$/"]
+  },
+  "kubernetes": {
+    "managerFilePatterns": ["/^kubernetes/(apps|infrastructure)/.+\\.ya?ml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "k3s version pinned in terraform/k3s-cluster/main.tf",
+      "managerFilePatterns": ["/^terraform/k3s-cluster/main\\.tf$/"],
+      "matchStrings": ["k3s_version\\s*=\\s*\"(?<currentValue>v[^\"]+)\""],
+      "depNameTemplate": "k3s-io/k3s",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "loose"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "required_version is checked against OpenTofu, not Terraform: never bump it",
+      "matchManagers": ["terraform"],
+      "matchDepTypes": ["required_version"],
+      "enabled": false
+    },
+    {
+      "description": "Own apps follow moving tags via Flux image automation, never Renovate",
+      "matchPackageNames": ["ghcr.io/fabriciooml/**"],
+      "enabled": false
+    },
+    {
+      "description": "Majors wait for a tick in the dependency dashboard",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Keep the digest in sync when only the digest moves",
+      "matchUpdateTypes": ["digest"],
+      "groupName": "image digests",
+      "dependencyDashboardApproval": false
+    },
+    {
+      "groupName": "kube-prometheus-stack",
+      "matchPackageNames": ["kube-prometheus-stack", "/prometheus-community/"]
+    },
+    {
+      "groupName": "hotio arr images",
+      "matchPackageNames": ["ghcr.io/hotio/**"]
+    },
+    {
+      "description": "k3s minors skip a release at a time; keep majors/minors visible",
+      "matchPackageNames": ["k3s-io/k3s"],
+      "dependencyDashboardApproval": true
+    }
+  ]
+}

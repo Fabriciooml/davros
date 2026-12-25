@@ -218,6 +218,10 @@
         icon: mdi-silverware-fork-knife
         href: https://comida.local.fabriciooml.dev
         siteMonitor: http://comida.comida.svc.cluster.local
+    - Releases:
+        icon: mdi-tag-arrow-up
+        href: https://releases.local.fabriciooml.dev
+        siteMonitor: http://releasetracker.releasetracker.svc.cluster.local
     - Mapa:
         icon: mdi-map
         href: https://mapa.local.fabriciooml.dev

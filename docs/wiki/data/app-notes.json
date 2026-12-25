@@ -26,6 +26,8 @@
   "prowlarr": {"category": "media", "description": "Indexer manager feeding Sonarr and Radarr."},
   "qbittorrent": {"category": "media", "description": "Torrent client. Shares the data pool with the arr apps for hardlinked imports."},
   "radarr": {"category": "media", "description": "Movie collection manager."},
+  "releasetracker": {"category": "apps", "description": "Read-only release tracker: versions and changelogs of third-party services, Telegram notices for new stable releases. Executors unused; Flux and Renovate own all changes."},
+  "renovate": {"category": "apps", "description": "Self-hosted Renovate: daily CronJob that opens dependency-bump PRs against the davros repo on Saturdays; nothing automerged."},
   "samsa": {"category": "own apps", "description": "samsa. Own app; follows new image builds automatically."},
   "securo": {"category": "apps", "description": "Self-hosted personal finance manager with Pluggy bank sync. LAN only. Pinned images; upgrade by bumping the digests."},
   "sonarr": {"category": "media", "description": "TV series collection manager. Hardlinks imports from qBittorrent."},

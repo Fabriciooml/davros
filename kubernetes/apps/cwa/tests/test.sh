@@ -9,7 +9,7 @@ echo "$built" | kubeconform -strict -ignore-missing-schemas -summary
 dep=$(echo "$built" | yq e 'select(.kind == "Deployment" and .metadata.name == "cwa")' -)
 [ -n "$dep" ] || { echo "FAIL: no Deployment cwa"; exit 1; }
 [ "$(echo "$dep" | yq e '.metadata.namespace' -)" = "cwa" ] || { echo "FAIL: must live in cwa"; exit 1; }
-echo "$dep" | yq e '.spec.template.spec.containers[0].image' - | grep -Eq '^crocodilestick/calibre-web-automated:v4\.0\.8@sha256:5e00373854247750cc3e4479b492ae09293ff5e06ed10177f226634d97888679$' || { echo "FAIL: image must be pinned to v4.0.8 with its digest"; exit 1; }
+echo "$dep" | yq e '.spec.template.spec.containers[0].image' - | grep -Eq '^crocodilestick/calibre-web-automated:[^@]+@sha256:[0-9a-f]{64}$' || { echo "FAIL: image must be pinned by tag and digest"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.strategy.type' -)" = "Recreate" ] || { echo "FAIL: RWO volume needs Recreate"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.enableServiceLinks' -)" = "false" ] || { echo "FAIL: service-link env vars must be off"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.replicas' -)" = "1" ] || { echo "FAIL: replicas must be 1"; exit 1; }
