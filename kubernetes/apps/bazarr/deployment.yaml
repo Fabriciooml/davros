@@ -19,7 +19,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: bazarr
-          image: ghcr.io/hotio/bazarr:release-1.6.2@sha256:e4205ddef34ddaae2debe3a7f5eb81472dd7e86e062802474e56ebcafb1996b3
+          image: ghcr.io/hotio/bazarr:release-1.6.3@sha256:b8cf3d448b33d342b04806e89fef0d75d650ea7f99d224fd095eef923fdc1ee1
           env:
             - name: PUID
               value: "1000"

@@ -19,7 +19,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: frontend
-          image: ghcr.io/securo-finance/securo-frontend:0.23.0@sha256:51854f000ee0ebf76deff9e68f95b8564f8cbb2d7c2ec9bc0be1ea3041dffd7d
+          image: ghcr.io/securo-finance/securo-frontend:0.28.0@sha256:526b6a7fbe5bdc3861335ad3f62f909f12a3a286a804192dfc58d337d875b443
           ports:
             - containerPort: 8080
           env:

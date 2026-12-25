@@ -18,7 +18,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: holyarrs
-          image: holyarrs/holyarrs:1.3.32@sha256:6c5d4023a10fb912c842db07a0d9bc023e8b307081eedc10177dd4ec5bf27181
+          image: holyarrs/holyarrs:1.4.15@sha256:d0b69f2b3e4e901befb5c82790226a7577a009a188f7cf0f6c25921f0313e20d
           env:
             - name: PUID
               value: "1000"

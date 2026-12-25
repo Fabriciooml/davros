@@ -18,7 +18,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: grocy
-          image: lscr.io/linuxserver/grocy:v4.7.1-ls352@sha256:ef5ea5094aa2ed32df74528c4bdd94713679038c97add02045d881550c2a59a8
+          image: lscr.io/linuxserver/grocy:v4.8.0-ls355@sha256:59ccbca5983fa1dd2d1a2c4cd5fdd9c9bebbbd0fd4a6caa06aa1588547fb7bc4
           env:
             - name: PUID
               value: "1000"

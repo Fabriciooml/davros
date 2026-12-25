@@ -19,7 +19,7 @@ spec:
       enableServiceLinks: false
       containers:
         - name: prowlarr
-          image: ghcr.io/hotio/prowlarr:release-3.1.0.5799@sha256:d1a74dffb508d82157196df2d6cb177c1dac97fcb6350de11ae2f991d5a5f307
+          image: ghcr.io/hotio/prowlarr:release-3.2.1.5871@sha256:a925cad03b152c3a5b12ebcb50f021f71722b51d3eb45324bf551b22d64f7ef3
           env:
             - name: PUID
               value: "1000"
