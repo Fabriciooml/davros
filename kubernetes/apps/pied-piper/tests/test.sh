@@ -27,7 +27,8 @@ grep -Eq '^[[:space:]]+fabriciooml\.dev/image-digest: sha256:[0-9a-f]{64} # \{"\
 
 route=$(echo "$built" | yq e 'select(.kind == "IngressRoute" and .metadata.name == "pied-piper")' -)
 echo "$route" | grep -qF 'Host(`carnaval.local.fabriciooml.dev`)' || { echo "FAIL: LAN host missing"; exit 1; }
-echo "$route" | grep -qF 'Host(`carnaval.fabriciooml.dev`)' && { echo "FAIL: public host must not exist until the admin paths are blocked on it (backlog slice 9)"; exit 1; }
+echo "$route" | grep -qF 'Host(`carnaval.fabriciooml.dev`) && !PathPrefix(`/admin`) && !PathPrefix(`/api/admin`)' || { echo "FAIL: public host must exclude admin paths"; exit 1; }
+[ "$(echo "$route" | yq e '.spec.routes | length' -)" = "2" ] || { echo "FAIL: expect LAN route plus guarded public route"; exit 1; }
 
 pol=$(echo "$built" | yq e 'select(.kind == "ImagePolicy" and .metadata.name == "pied-piper")' -)
 [ "$(echo "$pol" | yq e '.spec.digestReflectionPolicy' -)" = "Always" ] || { echo "FAIL: policy must reflect the digest of the moving tag"; exit 1; }

@@ -7,8 +7,13 @@ spec:
   entryPoints:
     - websecure
   routes:
-    # LAN only for now. The public host comes later, with the admin paths blocked on it (backlog slice 9).
     - match: Host(`carnaval.local.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: pied-piper
+          port: 80
+    # Public host: admin UI and admin API are excluded from the match, so Traefik answers 404 (backlog slice 9).
+    - match: Host(`carnaval.fabriciooml.dev`) && !PathPrefix(`/admin`) && !PathPrefix(`/api/admin`)
       kind: Rule
       services:
         - name: pied-piper
