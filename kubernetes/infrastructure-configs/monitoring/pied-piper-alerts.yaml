@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pied-piper-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: pied-piper
+      rules:
+        - alert: PiedPiperImportStale
+          # No successful PBH import for 36 hours. The app keeps serving the last good Snapshot.
+          expr: time() - pied_piper_last_import_success_timestamp_seconds > 36 * 3600
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: Carnaval BH has not imported PBH data for over 36 hours
+        - alert: PiedPiperDown
+          expr: up{namespace="pied-piper"} == 0
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: Carnaval BH (pied-piper) is not answering Prometheus scrapes

@@ -45,7 +45,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/advplyr/audiobookshelf",
-          "tag": "2.38.0"
+          "tag": "3.0.1"
         }
       ],
       "lan": true,
@@ -105,7 +105,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/hotio/bazarr",
-          "tag": "release-1.6.2"
+          "tag": "release-1.6.3"
         }
       ],
       "lan": true,
@@ -133,7 +133,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "chaptarr/chaptarr",
-          "tag": "0.9.965"
+          "tag": "0.9.1002"
         }
       ],
       "lan": true,
@@ -156,7 +156,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "cloudflare/cloudflared",
-          "tag": "2026.11.2"
+          "tag": "2026.12.2"
         }
       ],
       "lan": false,
@@ -206,7 +206,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/raydak-labs/configarr",
-          "tag": "1.40.0"
+          "tag": "1.44.2"
         }
       ],
       "lan": false,
@@ -234,7 +234,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "couchdb",
-          "tag": "3.5.3"
+          "tag": "3.5.4"
         }
       ],
       "lan": true,
@@ -316,7 +316,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "lscr.io/linuxserver/grocy",
-          "tag": "v4.7.1-ls352"
+          "tag": "v4.8.0-ls355"
         }
       ],
       "lan": true,
@@ -344,7 +344,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "holyarrs/holyarrs",
-          "tag": "1.3.32"
+          "tag": "1.4.15"
         }
       ],
       "lan": true,
@@ -372,7 +372,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/gethomepage/homepage",
-          "tag": "v2.8.0"
+          "tag": "v2.11.0"
         }
       ],
       "lan": true,
@@ -520,7 +520,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/mealie-recipes/mealie",
-          "tag": "v3.31.0"
+          "tag": "v3.33.0"
         }
       ],
       "lan": true,
@@ -615,6 +615,29 @@ window.WIKI_APPS = {
       ]
     },
     {
+      "category": "own apps",
+      "description": "Carnaval BH map of street blocos with shared itineraries. Own app; follows new image builds automatically. LAN only for now.",
+      "hosts": [
+        {
+          "host": "carnaval.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": false,
+          "repo": "ghcr.io/fabriciooml/pied_piper",
+          "tag": "main"
+        }
+      ],
+      "lan": true,
+      "name": "pied-piper",
+      "namespace": "pied-piper",
+      "public": false,
+      "stateful": false,
+      "storage": []
+    },
+    {
       "category": "media",
       "description": "Media server for movies and shows.",
       "hosts": [
@@ -627,7 +650,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "plexinc/pms-docker",
-          "tag": "1.43.5.11079-b3b13e506"
+          "tag": "1.43.6.11212-fa660d0cd"
         }
       ],
       "lan": true,
@@ -692,7 +715,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/hotio/prowlarr",
-          "tag": "release-3.1.0.5799"
+          "tag": "release-3.2.1.5871"
         }
       ],
       "lan": true,
@@ -720,7 +743,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/hotio/qbittorrent",
-          "tag": "release-5.3.1"
+          "tag": "release-5.3.2"
         }
       ],
       "lan": true,
@@ -748,7 +771,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/hotio/radarr",
-          "tag": "release-7.0.3.10918"
+          "tag": "release-7.1.2.11103"
         }
       ],
       "lan": true,
@@ -850,12 +873,12 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/securo-finance/securo-backend",
-          "tag": "0.23.0"
+          "tag": "0.28.0"
         },
         {
           "pinned": true,
           "repo": "ghcr.io/securo-finance/securo-frontend",
-          "tag": "0.23.0"
+          "tag": "0.28.0"
         },
         {
           "pinned": true,
@@ -961,7 +984,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "vaultwarden/server",
-          "tag": "1.37.5"
+          "tag": "1.38.0"
         }
       ],
       "lan": true,
@@ -989,7 +1012,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "nginxinc/nginx-unprivileged",
-          "tag": "1.29-alpine"
+          "tag": "1.31-alpine"
         },
         {
           "pinned": true,

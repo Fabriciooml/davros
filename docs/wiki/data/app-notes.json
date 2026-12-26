@@ -21,6 +21,7 @@
   "ministry-of-truth": {"category": "own apps", "description": "ministry_of_truth. Daily newspaper: weather, agenda, releases, homelab status and news. Own app; follows new image builds automatically."},
   "muad-dib": {"category": "own apps", "description": "muad_dib. Own app; follows new image builds automatically."},
   "overseerr": {"category": "media", "description": "Seerr request portal: household asks for movies and shows here."},
+  "pied-piper": {"category": "own apps", "description": "Carnaval BH map of street blocos with shared itineraries. Own app; follows new image builds automatically. LAN only for now."},
   "plex": {"category": "media", "description": "Media server for movies and shows."},
   "postgres": {"category": "data", "description": "PostgreSQL 16 with pgAdmin for administration."},
   "prowlarr": {"category": "media", "description": "Indexer manager feeding Sonarr and Radarr."},

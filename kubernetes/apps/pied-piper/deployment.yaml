@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pied-piper
+  namespace: pied-piper
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: pied-piper
+  template:
+    metadata:
+      labels:
+        app: pied-piper
+      annotations:
+        # Placeholder until Flux image automation writes the real digest after the first image is published.
+        fabriciooml.dev/image-digest: sha256:0000000000000000000000000000000000000000000000000000000000000000 # {"$imagepolicy": "flux-system:pied-piper:digest"}
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: pied-piper
+          image: ghcr.io/fabriciooml/pied_piper:main
+          imagePullPolicy: Always
+          env:
+            # Where the data comes from and how the Edição is labelled. See backend/pied_piper/settings.py.
+            - name: PBH_SOURCE
+              value: wfs
+            - name: PBH_LAYER
+              value: app_servicos:BLOCO_RUA_GSVIEW_2026
+            - name: EDITION_YEAR
+              value: "2026"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: pied-piper-secrets
+                  key: DATABASE_URL
+          ports:
+            - name: http
+              containerPort: 2000
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 25m
+              memory: 96Mi
+            limits:
+              memory: 256Mi

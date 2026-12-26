@@ -1,0 +1,16 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: pied-piper
+  namespace: pied-piper
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    # LAN only for now. The public host comes later, with the admin paths blocked on it (backlog slice 9).
+    - match: Host(`carnaval.local.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: pied-piper
+          port: 80
+  tls: {}

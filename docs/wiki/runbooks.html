@@ -50,6 +50,18 @@ git add kubernetes/apps docs/wiki &amp;&amp; git commit -m "feat: &lt;app&gt;" &
 flux reconcile kustomization apps --with-source   # optional, skip the wait</code></pre>
     </details>
 
+    <details id="pied-piper-db">
+      <summary>Set up the pied-piper database</summary>
+      <p>Pied-piper keeps its data in the shared Postgres, so a fresh cluster needs its role and database before the app can start. Run this after Flux has deployed Postgres, and again on any rebuilt cluster. It is safe to re-run.</p>
+      <ol>
+        <li>Create the <code>pied_piper</code> role and database (REAL). The connection URL lives in the sops secret <code>kubernetes/apps/pied-piper/pied-piper-secrets.sops.yaml</code>. If that file exists, its password is reused and nothing rotates. If it does not, a password is generated and the secret is written.</li>
+        <li>If the secret was just created, commit and push it so Flux can apply it.</li>
+        <li>To rotate the password, delete the secret file and run the command again.</li>
+      </ol>
+<pre><code>make pied-piper-db
+git add kubernetes/apps/pied-piper &amp;&amp; git commit -m "chore: pied-piper database secret" &amp;&amp; git push</code></pre>
+    </details>
+
     <details id="sops">
       <summary>Rotate or edit a SOPS secret</summary>
       <p>Secrets live in <code>*.sops.yaml</code> files and are encrypted to the age public key in <code>.sops.yaml</code>. Flux decrypts them with the <code>sops-age</code> secret in <code>flux-system</code>.</p>

@@ -8,3 +8,5 @@ resources:
   - host-scrapeconfig.yaml
   - host-alerts.yaml
   - flux-podmonitor.yaml
+  - pied-piper-podmonitor.yaml
+  - pied-piper-alerts.yaml
