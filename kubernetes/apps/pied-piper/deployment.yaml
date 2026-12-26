@@ -14,7 +14,7 @@ spec:
         app: pied-piper
       annotations:
         # Placeholder until Flux image automation writes the real digest after the first image is published.
-        fabriciooml.dev/image-digest: sha256:29eb2f95ddf2d011fd9121e14eeee84f5b0e5e10efce59313cfd86bc9d783584 # {"$imagepolicy": "flux-system:pied-piper:digest"}
+        fabriciooml.dev/image-digest: sha256:854d97e42ebd5779d07a7c091f9419b22a72b08541adb41a935947d96907ce8e # {"$imagepolicy": "flux-system:pied-piper:digest"}
     spec:
       enableServiceLinks: false
       containers:
