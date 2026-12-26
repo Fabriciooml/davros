@@ -15,6 +15,7 @@ dep=$(echo "$built" | yq e 'select(.kind == "Deployment" and .metadata.name == "
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].ports[0].containerPort' -)" = "2000" ] || { echo "FAIL: app listens on 2000"; exit 1; }
 secret_ref=$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "DATABASE_URL") | .valueFrom.secretKeyRef.name' -)
 [ "$secret_ref" = "pied-piper-secrets" ] || { echo "FAIL: DATABASE_URL must come from the pied-piper-secrets secret"; exit 1; }
+[ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "JWT_SECRET_KEY") | .valueFrom.secretKeyRef.name' -)" = "pied-piper-secrets" ] || { echo "FAIL: JWT_SECRET_KEY must come from the pied-piper-secrets secret"; exit 1; }
 [ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "PBH_SOURCE") | .value' -)" = "wfs" ] || { echo "FAIL: production must import from PBH (PBH_SOURCE=wfs)"; exit 1; }
 # the secret file is created (and sops-encrypted) by the database setup script; if present it must be encrypted
 if [ -f pied-piper-secrets.sops.yaml ]; then

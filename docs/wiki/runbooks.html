@@ -50,16 +50,18 @@ git add kubernetes/apps docs/wiki &amp;&amp; git commit -m "feat: &lt;app&gt;" &
 flux reconcile kustomization apps --with-source   # optional, skip the wait</code></pre>
     </details>
 
-    <details id="pied-piper-db">
-      <summary>Set up the pied-piper database</summary>
-      <p>Pied-piper keeps its data in the shared Postgres, so a fresh cluster needs its role and database before the app can start. Run this after Flux has deployed Postgres, and again on any rebuilt cluster. It is safe to re-run.</p>
+    <details id="pied-piper-setup">
+      <summary>Set up pied-piper (database, secret, first admin)</summary>
+      <p>Pied-piper keeps its data in the shared Postgres and signs logins with a secret key, so a fresh cluster needs both before the app can start. Run this after Flux has deployed Postgres, and again on any rebuilt cluster. It is safe to re-run.</p>
       <ol>
-        <li>Create the <code>pied_piper</code> role and database (REAL). The connection URL lives in the sops secret <code>kubernetes/apps/pied-piper/pied-piper-secrets.sops.yaml</code>. If that file exists, its password is reused and nothing rotates. If it does not, a password is generated and the secret is written.</li>
-        <li>If the secret was just created, commit and push it so Flux can apply it.</li>
-        <li>To rotate the password, delete the secret file and run the command again.</li>
+        <li>Create the <code>pied_piper</code> role and database, and the secret (REAL). The secret <code>kubernetes/apps/pied-piper/pied-piper-secrets.sops.yaml</code> holds <code>DATABASE_URL</code> and <code>JWT_SECRET_KEY</code>. If the file exists, its password is reused and nothing rotates; a secret from before the JWT key existed gets one added. If it does not exist, both are generated and the file is written.</li>
+        <li>If the secret was created or changed, commit and push it so Flux can apply it. Do this <strong>before</strong> a new app image that needs the key rolls out, otherwise the new pod cannot start.</li>
+        <li>Create the first admin once the pod is running. Every other account comes from an invite made on the app's Admin page, which is only available to admins.</li>
+        <li>To rotate the secret, delete the file and run the command again. Rotating the signing key logs everyone out.</li>
       </ol>
-<pre><code>make pied-piper-db
-git add kubernetes/apps/pied-piper &amp;&amp; git commit -m "chore: pied-piper database secret" &amp;&amp; git push</code></pre>
+<pre><code>make pied-piper-setup
+git add kubernetes/apps/pied-piper &amp;&amp; git commit -m "chore: pied-piper secret" &amp;&amp; git push
+kubectl -n pied-piper exec -it deploy/pied-piper -- python -m pied_piper.create_admin &lt;username&gt;</code></pre>
     </details>
 
     <details id="sops">

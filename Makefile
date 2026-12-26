@@ -67,10 +67,10 @@ confirm:
 	@read -r -p "$(MSG) type 'yes' to continue: " reply; \
 	[ "$$reply" = "yes" ] || { echo "aborted"; exit 1; }
 
-.PHONY: pied-piper-db
-pied-piper-db: ## create the pied_piper role and database on the shared postgres, plus its sops secret -- REAL CHANGE, safe to re-run
+.PHONY: pied-piper-setup
+pied-piper-setup: ## create the pied_piper role and database on the shared postgres, plus its sops secret (database URL and login signing key) -- REAL CHANGE, safe to re-run
 	$(MAKE) confirm MSG="about to create the pied_piper role and database on the shared postgres."
-	bash scripts/pied-piper-db.sh
+	bash scripts/pied-piper-setup.sh
 
 .PHONY: apply-cluster
 apply-cluster: ## create the k3s lxc node on proxmox and install k3s on it -- REAL CHANGE

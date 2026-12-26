@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Creates the pied_piper role and database on the shared Postgres, and the sops-encrypted secret
-# that holds its connection URL. Safe to re-run; run it whenever pied-piper is deployed to a fresh cluster.
+# Sets up what pied-piper needs from the cluster: the pied_piper role and database on the shared Postgres,
+# and the sops-encrypted secret holding its DATABASE_URL and JWT_SECRET_KEY (the key that signs logins).
+# Safe to re-run; run it whenever pied-piper is deployed to a fresh cluster.
 #
 # The secret file in git is the source of truth for the password:
 #   - secret file missing: generate a password, write the secret (encrypted), and create the role with it
 #   - secret file present: read the password from it, and make the role and database match
 # So on a rebuilt cluster the role comes back with the password the app already has. Nothing rotates.
-# To rotate: delete kubernetes/apps/pied-piper/pied-piper-secrets.sops.yaml and run this again.
+# A secret that predates JWT_SECRET_KEY gets one added; an existing key is never replaced.
+# To rotate everything: delete kubernetes/apps/pied-piper/pied-piper-secrets.sops.yaml and run this again
+# (rotating the JWT key logs everyone out).
 #
-# Changes REAL state (a role and a database in the postgres namespace): run it through `make pied-piper-db`.
+# Changes REAL state (a role and a database in the postgres namespace): run it through `make pied-piper-setup`.
 set -euo pipefail
 
 root="${REPO_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
@@ -56,11 +59,17 @@ metadata:
 type: Opaque
 stringData:
   DATABASE_URL: postgresql+asyncpg://pied_piper:${password}@postgres.postgres.svc.cluster.local:5432/pied_piper
+  JWT_SECRET_KEY: $(openssl rand -hex 32)
 YAML
   sops --encrypt --in-place --encrypted-regex '^(data|stringData)$' "$secret_file"
   trap - ERR
   echo "wrote $(basename "$secret_file") (encrypted): commit it"
 fi
 
+if [ "$new_secret" = 0 ] && ! sops --decrypt --extract '["stringData"]["JWT_SECRET_KEY"]' "$secret_file" >/dev/null 2>&1; then
+  sops --set "[\"stringData\"][\"JWT_SECRET_KEY\"] \"$(openssl rand -hex 32)\"" "$secret_file"
+  echo "added JWT_SECRET_KEY to $(basename "$secret_file"): commit it"
+fi
+
 grep -q 'pied-piper-secrets.sops.yaml' "$kustomization" || echo "  - pied-piper-secrets.sops.yaml" >> "$kustomization"
-echo "pied_piper role and database are in place"
+echo "pied-piper setup is in place"
