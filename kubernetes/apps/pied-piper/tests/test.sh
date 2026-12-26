@@ -30,6 +30,9 @@ echo "$route" | grep -qF 'Host(`carnaval.local.fabriciooml.dev`)' || { echo "FAI
 echo "$route" | grep -qF 'Host(`carnaval.fabriciooml.dev`) && !PathPrefix(`/admin`) && !PathPrefix(`/api/admin`)' || { echo "FAIL: public host must exclude admin paths"; exit 1; }
 [ "$(echo "$route" | yq e '.spec.routes | length' -)" = "2" ] || { echo "FAIL: expect LAN route plus guarded public route"; exit 1; }
 
+# The app hides the Admin tools and /metrics on every host in PUBLIC_HOSTS, so the public host must be listed there.
+[ "$(echo "$dep" | yq e '.spec.template.spec.containers[0].env[] | select(.name == "PUBLIC_HOSTS") | .value' -)" = "carnaval.fabriciooml.dev" ] || { echo "FAIL: PUBLIC_HOSTS must list the public host"; exit 1; }
+
 pol=$(echo "$built" | yq e 'select(.kind == "ImagePolicy" and .metadata.name == "pied-piper")' -)
 [ "$(echo "$pol" | yq e '.spec.digestReflectionPolicy' -)" = "Always" ] || { echo "FAIL: policy must reflect the digest of the moving tag"; exit 1; }
 [ "$(echo "$pol" | yq e '.spec.imageRepositoryRef.name' -)" = "pied-piper" ] || { echo "FAIL: policy must reference ImageRepository pied-piper"; exit 1; }
