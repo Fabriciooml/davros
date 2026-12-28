@@ -1,0 +1,27 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: dayglance
+  namespace: dayglance
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`dayglance.local.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: dayglance
+          port: 80
+    # DayGlance has no login and keeps its data in the browser, so the public host serves only static files.
+    - match: Host(`dayglance.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: dayglance
+          port: 80
+    # Sync target. Basic auth is enforced by the WebDAV server itself.
+    - match: Host(`dayglance-dav.fabriciooml.dev`)
+      kind: Rule
+      services:
+        - name: dayglance-webdav
+          port: 80
+  tls: {}

@@ -238,6 +238,10 @@
         icon: mdi-book-open-variant
         href: https://wiki.local.fabriciooml.dev
         siteMonitor: http://wiki.wiki.svc.cluster.local
+    - DayGlance:
+        icon: mdi-calendar-check
+        href: https://dayglance.local.fabriciooml.dev
+        siteMonitor: http://dayglance.dayglance.svc.cluster.local
 - Data and dev:
     - pgAdmin:
         icon: pgadmin.svg

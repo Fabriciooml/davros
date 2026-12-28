@@ -38,7 +38,7 @@ echo "$route" | grep -qF 'Host(`home.local.fabriciooml.dev`)' || { echo "FAIL: L
 echo "$built" | yq e 'select(.kind == "ServiceAccount" or .kind == "ClusterRole" or .kind == "ClusterRoleBinding")' - | grep -q . && { echo "FAIL: no RBAC in the POC"; exit 1; }
 
 services=$(echo "$cm" | yq e '.data["services.yaml"]' -)
-[ "$(echo "$services" | yq e '[.[] | to_entries | .[].value[] | to_entries | .[].value | select(has("href"))] | length' -)" = "31" ] || { echo "FAIL: expected exactly 31 link tiles (tiles with an href)"; exit 1; }
+[ "$(echo "$services" | yq e '[.[] | to_entries | .[].value[] | to_entries | .[].value | select(has("href"))] | length' -)" = "32" ] || { echo "FAIL: expected exactly 32 link tiles (tiles with an href)"; exit 1; }
 nohref=$(echo "$services" | yq e '.[] | to_entries | .[].value[] | to_entries | .[].value | select(has("href") | not) | .widget.type' -)
 [ -z "$nohref" ] || [ -z "$(echo "$nohref" | sort -u | grep -vxE 'calendar|customapi' || true)" ] || { echo "FAIL: a tile without href must be a calendar or customapi widget"; exit 1; }
 
@@ -120,6 +120,11 @@ done
 echo "$groups" | while IFS= read -r g; do
   [ "$(echo "$settings" | G="$g" yq e '.layout | has(strenv(G))' -)" = "true" ] || { echo "FAIL: group '$g' is missing from settings layout"; exit 1; }
 done
+
+# DayGlance tile: LAN link and in-cluster monitor only, no widget (the app has no API).
+[ "$(echo "$services" | yq e '[.[] | .[] | .[] | select(has("DayGlance"))] | length' -)" = "1" ] || { echo "FAIL: tile DayGlance missing"; exit 1; }
+echo "$services" | grep -qF 'https://dayglance.local.fabriciooml.dev' || { echo "FAIL: DayGlance tile must link to the LAN host"; exit 1; }
+echo "$services" | grep -qF 'http://dayglance.dayglance.svc.cluster.local' || { echo "FAIL: DayGlance must be monitored in-cluster"; exit 1; }
 
 # Grocy and Barcode Buddy tiles: LAN link, in-cluster monitor, key only as a placeholder, counts via customapi size.
 for name in Grocy "Barcode Buddy"; do
