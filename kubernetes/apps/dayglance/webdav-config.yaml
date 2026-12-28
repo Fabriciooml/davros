@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dayglance-webdav-config
+  namespace: dayglance
+data:
+  config.yml: |
+    address: 0.0.0.0
+    port: 6060
+    tls: false
+    prefix: /
+    directory: /data
+    permissions: CRUD
+    cors:
+      enabled: true
+      credentials: true
+      allowed_origins:
+        - https://dayglance.fabriciooml.dev
+        - https://dayglance.local.fabriciooml.dev
+      allowed_headers:
+        - Authorization
+        - Content-Type
+        - Depth
+        - Destination
+        - If-Match
+        - Overwrite
+      allowed_methods:
+        - GET
+        - HEAD
+        - PUT
+        - DELETE
+        - MKCOL
+        - COPY
+        - MOVE
+        - PROPFIND
+        - OPTIONS
+      exposed_headers:
+        - ETag
+        - Content-Length
+    users:
+      - username: "{env}WEBDAV_USER"
+        password: "{env}WEBDAV_PASSWORD"

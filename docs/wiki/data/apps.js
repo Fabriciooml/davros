@@ -286,6 +286,47 @@ window.WIKI_APPS = {
       ]
     },
     {
+      "category": "apps",
+      "description": "Day planner and goal tracker. Data lives in the browser and syncs to a WebDAV server in the same namespace. Public, but the sync server needs a password.",
+      "hosts": [
+        {
+          "host": "dayglance-dav.<domain>",
+          "visibility": "public"
+        },
+        {
+          "host": "dayglance.<domain>",
+          "visibility": "public"
+        },
+        {
+          "host": "dayglance.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "ghcr.io/hacdias/webdav",
+          "tag": "v6.0.2"
+        },
+        {
+          "pinned": true,
+          "repo": "ghcr.io/krelltunez/dayglance",
+          "tag": "5.24.0"
+        }
+      ],
+      "lan": true,
+      "name": "dayglance",
+      "namespace": "dayglance",
+      "public": true,
+      "stateful": true,
+      "storage": [
+        {
+          "name": "dayglance-webdav-data",
+          "size": "1Gi"
+        }
+      ]
+    },
+    {
       "category": "media",
       "description": "Cloudflare-challenge solver proxy used by Prowlarr.",
       "hosts": [],
@@ -446,12 +487,12 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "apache/kafka",
-          "tag": "3.7.0"
+          "tag": "3.9.2"
         },
         {
           "pinned": true,
           "repo": "provectuslabs/kafka-ui",
-          "tag": "digest"
+          "tag": "v0.7.2"
         }
       ],
       "lan": true,
@@ -619,6 +660,10 @@ window.WIKI_APPS = {
       "description": "Carnaval BH map of street blocos with shared itineraries. Own app; follows new image builds automatically. LAN only for now.",
       "hosts": [
         {
+          "host": "carnaval.<domain>",
+          "visibility": "public"
+        },
+        {
           "host": "carnaval.local.<domain>",
           "visibility": "lan"
         }
@@ -633,7 +678,7 @@ window.WIKI_APPS = {
       "lan": true,
       "name": "pied-piper",
       "namespace": "pied-piper",
-      "public": false,
+      "public": true,
       "stateful": false,
       "storage": []
     },
@@ -678,7 +723,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "dpage/pgadmin4",
-          "tag": "9.18.0"
+          "tag": "9.20.0"
         },
         {
           "pinned": true,

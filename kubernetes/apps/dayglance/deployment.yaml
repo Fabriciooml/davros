@@ -1,0 +1,96 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dayglance
+  namespace: dayglance
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dayglance
+  template:
+    metadata:
+      labels:
+        app: dayglance
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: dayglance
+          image: ghcr.io/krelltunez/dayglance:5.24.0@sha256:c96c7bc806fba7e9a1a6b32370fc7acc382b68e687684df59929198a60928ce7
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dayglance-webdav
+  namespace: dayglance
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: dayglance-webdav
+  template:
+    metadata:
+      labels:
+        app: dayglance-webdav
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: webdav
+          image: ghcr.io/hacdias/webdav:v6.0.2@sha256:dbacdc20c9384cb527bd97692086894f0000004b6cab658bd2dd3a29bb46a5db
+          args:
+            - --config
+            - /config/config.yml
+          envFrom:
+            - secretRef:
+                name: dayglance-webdav-secrets
+          ports:
+            - containerPort: 6060
+          readinessProbe:
+            tcpSocket:
+              port: 6060
+            periodSeconds: 15
+          livenessProbe:
+            tcpSocket:
+              port: 6060
+            initialDelaySeconds: 15
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: config
+          configMap:
+            name: dayglance-webdav-config
+        - name: data
+          persistentVolumeClaim:
+            claimName: dayglance-webdav-data
