@@ -24,15 +24,31 @@ spec:
         secretName: nextcloud-secrets
         usernameKey: nextcloud-username
         passwordKey: nextcloud-password
-      # The image entrypoint writes PHP conf as root, then Apache workers drop to uid/gid 1000
-      # (APACHE_RUN_*), matching the arr apps and Jellyfin so all can write /mnt/pool-data
+      # uid/gid 1000 matches the arr apps and Jellyfin so all can write /mnt/pool-data.
+      # Non-root is supported by the image; it needs port 80 allowed for unprivileged users.
       podSecurityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
         fsGroup: 1000
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      # Redis is configured here, not via externalRedis: with REDIS_HOST set the entrypoint writes
+      # /usr/local/etc/php/conf.d/redis-session.ini, which uid 1000 cannot do.
+      defaultConfigs:
+        redis.config.php: false
+      configs:
+        redis.config.php: |-
+          <?php
+          $CONFIG = array (
+            'memcache.distributed' => '\\OC\\Memcache\\Redis',
+            'memcache.locking' => '\\OC\\Memcache\\Redis',
+            'redis' => array (
+              'host' => 'redis',
+              'port' => 6379,
+            ),
+          );
       extraEnv:
-        - name: APACHE_RUN_USER
-          value: "#1000"
-        - name: APACHE_RUN_GROUP
-          value: "#1000"
         - name: OVERWRITEPROTOCOL
           value: https
         - name: OVERWRITEHOST
@@ -66,17 +82,9 @@ spec:
         secretName: nextcloud-secrets
         usernameKey: db-username
         passwordKey: db-password
-    externalRedis:
-      enabled: true
-      host: redis
     cronjob:
       enabled: true
       type: cronjob
-      cronjob:
-        securityContext:
-          runAsUser: 1000
-          runAsGroup: 1000
-          fsGroup: 1000
     persistence:
       enabled: true
       storageClass: local-path

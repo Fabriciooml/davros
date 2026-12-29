@@ -15,10 +15,8 @@ echo "$(v '.spec.chart.spec.version')" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || 
 [ "$(v '.spec.values.nextcloud.host')" = "cloud.local.fabriciooml.dev" ] || { echo "FAIL: host"; exit 1; }
 [ "$(v '.spec.values.nextcloud.trustedDomains[0]')" = "cloud.local.fabriciooml.dev" ] || { echo "FAIL: trusted domain"; exit 1; }
 [ "$(v '.spec.values.nextcloud.existingSecret.enabled')" = "true" ] || { echo "FAIL: admin creds must come from a secret"; exit 1; }
-[ "$(v '.spec.values.nextcloud.extraEnv[] | select(.name == "APACHE_RUN_USER") | .value')" = "#1000" ] || { echo "FAIL: apache must run as uid 1000 (media identity)"; exit 1; }
-[ "$(v '.spec.values.nextcloud.extraEnv[] | select(.name == "APACHE_RUN_GROUP") | .value')" = "#1000" ] || { echo "FAIL: apache must run as gid 1000 (media identity)"; exit 1; }
-[ "$(v '.spec.values.nextcloud.podSecurityContext.runAsUser')" = "null" ] || { echo "FAIL: pod must start as root, image entrypoint cannot write php conf as non-root"; exit 1; }
-[ "$(v '.spec.values.cronjob.cronjob.securityContext.runAsUser')" = "1000" ] || { echo "FAIL: cron must run as uid 1000 or it creates root-owned files"; exit 1; }
+[ "$(v '.spec.values.nextcloud.podSecurityContext.runAsUser')" = "1000" ] || { echo "FAIL: must run as uid 1000 (media identity)"; exit 1; }
+[ "$(v '.spec.values.nextcloud.podSecurityContext.runAsGroup')" = "1000" ] || { echo "FAIL: must run as gid 1000 (media identity)"; exit 1; }
 [ "$(v '.spec.values.nextcloud.extraVolumes[] | select(.name == "pool-data") | .hostPath.path')" = "/mnt/pool-data" ] || { echo "FAIL: media pool hostPath"; exit 1; }
 [ "$(v '.spec.values.nextcloud.extraVolumeMounts[] | select(.name == "pool-data") | .mountPath')" = "/mnt/pool-data" ] || { echo "FAIL: media pool mount"; exit 1; }
 [ "$(v '.spec.values.nextcloud.extraVolumeMounts[] | select(.name == "pool-data") | .readOnly')" != "true" ] || { echo "FAIL: media pool must be read-write"; exit 1; }
@@ -28,7 +26,8 @@ echo "$(v '.spec.chart.spec.version')" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || 
 [ "$(v '.spec.values.externalDatabase.type')" = "postgresql" ] || { echo "FAIL: postgresql"; exit 1; }
 [ "$(v '.spec.values.externalDatabase.host')" = "postgres.postgres.svc.cluster.local" ] || { echo "FAIL: shared postgres host"; exit 1; }
 [ "$(v '.spec.values.externalDatabase.existingSecret.secretName')" = "nextcloud-secrets" ] || { echo "FAIL: db creds secret"; exit 1; }
-[ "$(v '.spec.values.externalRedis.host')" = "redis" ] || { echo "FAIL: redis host"; exit 1; }
+[ "$(v '.spec.values.externalRedis.enabled')" = "null" ] || { echo "FAIL: externalRedis sets REDIS_HOST, which makes the entrypoint write php conf as non-root"; exit 1; }
+echo "$(v '.spec.values.nextcloud.configs."redis.config.php"')" | grep -q "'host' => 'redis'" || { echo "FAIL: redis must be configured via redis.config.php"; exit 1; }
 [ "$(v '.spec.values.cronjob.enabled')" = "true" ] || { echo "FAIL: background jobs need cron"; exit 1; }
 [ "$(v '.spec.values.persistence.storageClass')" = "local-path" ] || { echo "FAIL: html on local-path"; exit 1; }
 [ "$(v '.spec.values.persistence.nextcloudData.enabled')" = "true" ] || { echo "FAIL: data dir needs its own PVC (excluded from host backup)"; exit 1; }
