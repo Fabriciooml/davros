@@ -24,15 +24,15 @@ spec:
         secretName: nextcloud-secrets
         usernameKey: nextcloud-username
         passwordKey: nextcloud-password
-      # uid/gid 1000 matches the arr apps and Jellyfin so all of them can write /mnt/pool-data
+      # The image entrypoint writes PHP conf as root, then Apache workers drop to uid/gid 1000
+      # (APACHE_RUN_*), matching the arr apps and Jellyfin so all can write /mnt/pool-data
       podSecurityContext:
-        runAsUser: 1000
-        runAsGroup: 1000
         fsGroup: 1000
-        sysctls:
-          - name: net.ipv4.ip_unprivileged_port_start
-            value: "0"
       extraEnv:
+        - name: APACHE_RUN_USER
+          value: "#1000"
+        - name: APACHE_RUN_GROUP
+          value: "#1000"
         - name: OVERWRITEPROTOCOL
           value: https
         - name: OVERWRITEHOST
@@ -72,6 +72,11 @@ spec:
     cronjob:
       enabled: true
       type: cronjob
+      cronjob:
+        securityContext:
+          runAsUser: 1000
+          runAsGroup: 1000
+          fsGroup: 1000
     persistence:
       enabled: true
       storageClass: local-path
