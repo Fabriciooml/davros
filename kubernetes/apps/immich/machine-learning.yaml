@@ -17,7 +17,9 @@ metadata:
   name: immich-machine-learning
   namespace: immich
 spec:
-  replicas: 1
+  # Off while the workstation GPU does the first library load: the node's HDD stalls the whole
+  # host when this pod loads CLIP models. Set back to 1 once the DB and cache are off the HDD.
+  replicas: 0
   strategy:
     type: Recreate
   selector:
