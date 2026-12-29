@@ -62,6 +62,23 @@ spec:
           value: 1G
         - name: TZ
           value: America/Sao_Paulo
+      # local-path volumes ignore fsGroup and kubelet creates the subPath dirs as root, so hand
+      # ownership to uid/gid 1000 before the non-root app starts (only touches mismatched files)
+      extraInitContainers:
+        - name: fix-ownership
+          image: postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+          command:
+            - sh
+            - -ec
+            - find /main /data \( ! -uid 1000 -o ! -gid 1000 \) -exec chown 1000:1000 {} +
+          volumeMounts:
+            - name: nextcloud-main
+              mountPath: /main
+            - name: nextcloud-data
+              mountPath: /data
       extraVolumes:
         - name: pool-data
           hostPath:
