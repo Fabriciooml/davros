@@ -15,7 +15,8 @@ spec:
         namespace: flux-system
   values:
     service:
-      type: LoadBalancer
+      spec:
+        type: LoadBalancer
     providers:
       kubernetesCRD:
         enabled: true
