@@ -14,6 +14,7 @@
   "grocy": {"category": "apps", "description": "Pantry stock, expiry and shopping list."},
   "holyarrs": {"category": "media", "description": "All-in-one arr app (shows, movies, music, requests, subtitles). Trial alongside the existing arr stack."},
   "homepage": {"category": "apps", "description": "LAN start page (gethomepage) with a tile and status dot for every app, plus live widgets where an API key is set. Config lives as files in kubernetes/apps/homepage/config; LAN only."},
+  "immich": {"category": "apps", "description": "Photo and video library with phone auto-upload, face and smart search. Own Postgres with VectorChord; library on HD2TB, not backed up. LAN only."},
   "jellyfin": {"category": "media", "description": "Media server for movies and shows with GPU transcoding."},
   "k2-cam": {"category": "own apps", "description": "Creality K2 Pro camera as MJPEG/snapshot HTTP endpoints for Fluidd and Home Assistant. Own app; follows new image builds. LAN only, no auth."},
   "kafka": {"category": "data", "description": "Single-broker Apache Kafka with a Kafka UI for browsing topics."},

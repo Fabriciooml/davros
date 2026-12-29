@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-db-dumps
+  namespace: immich
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi
+---
+# Consistent DB dump just before the 02:45 host rsync of the appdata disk
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: immich-db-dump
+  namespace: immich
+spec:
+  schedule: "20 2 * * *"
+  timeZone: America/Sao_Paulo
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          enableServiceLinks: false
+          containers:
+            - name: dump
+              # same image as the server so pg_dump matches the Postgres major version
+              image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:a1c18549fff597b92a7b7dbe25aac3f0a284195b2ca49d89a5fb15a1a226e0c3
+              env:
+                - name: PGHOST
+                  value: immich-postgres
+                - name: PGUSER
+                  value: immich
+                - name: PGDATABASE
+                  value: immich
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: immich-secrets
+                      key: DB_PASSWORD
+              command:
+                - sh
+                - -ec
+                - |
+                  out=/dumps/immich-$(date +%Y-%m-%d).sql.gz
+                  pg_dump --no-owner | gzip > "$out.tmp"
+                  mv "$out.tmp" "$out"
+                  find /dumps -name 'immich-*.sql.gz' -mtime +7 -delete
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 32Mi
+                limits:
+                  memory: 256Mi
+              volumeMounts:
+                - name: dumps
+                  mountPath: /dumps
+          volumes:
+            - name: dumps
+              persistentVolumeClaim:
+                claimName: immich-db-dumps

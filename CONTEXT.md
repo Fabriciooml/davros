@@ -27,3 +27,15 @@ _Avoid_: appdata disk
 **Media identity**:
 The uid/gid 1000 shared by arr apps, qBittorrent, Jellyfin and Nextcloud so they can all write Media pool files.
 _Avoid_: PUID, www-data
+
+**Immich**:
+Photo and video service for the household's phone uploads; replaces Nextcloud for photos. LAN-only (plus Tailscale).
+_Avoid_: photos app, gallery
+
+**Photo library**:
+Immich's own storage for original photos and videos. Lives on HD2TB, separate from the Nextcloud Data dir.
+_Avoid_: upload dir, media (that is the Media pool)
+
+**Takeout import**:
+One-time load of the existing Google Photos archive into Immich, run from a workstation.
+_Avoid_: migration

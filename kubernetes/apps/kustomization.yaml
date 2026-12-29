@@ -17,6 +17,7 @@ resources:
   - grocy
   - holyarrs
   - homepage
+  - immich
   - jellyfin
   - k2-cam
   - kafka

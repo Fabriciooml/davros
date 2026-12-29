@@ -7,9 +7,9 @@ keep="${KEEP:-7}"
 stamp="${STAMP:-$(date +%Y-%m-%d)}"
 backup_mount="${BACKUP_MOUNT-/mnt/hd2tb-backup}"
 source_mount_check="${SOURCE_MOUNT_CHECK:-1}"
-# space-separated rsync exclude patterns. Nextcloud's user files (photos etc.) would outgrow the
-# fixed-size backup LV and break backups for every app; its config and DB dumps stay included.
-excludes="${EXCLUDES-*_nextcloud_nextcloud-nextcloud-data}"
+# space-separated rsync exclude patterns. Nextcloud's user files and the Immich photo library would
+# outgrow the fixed-size backup LV and break backups for every app; configs and DB dumps stay included.
+excludes="${EXCLUDES-*_nextcloud_nextcloud-nextcloud-data *_immich_immich-library}"
 
 if ! [[ "$keep" =~ ^[1-9][0-9]*$ ]]; then
   echo "KEEP must be a positive integer, got '$keep'" >&2

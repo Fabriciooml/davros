@@ -424,6 +424,61 @@ window.WIKI_APPS = {
       "storage": []
     },
     {
+      "category": "apps",
+      "description": "Photo and video library with phone auto-upload, face and smart search. Own Postgres with VectorChord; library on HD2TB, not backed up. LAN only.",
+      "hosts": [
+        {
+          "host": "photos.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "docker.io/valkey/valkey",
+          "tag": "9"
+        },
+        {
+          "pinned": true,
+          "repo": "ghcr.io/immich-app/immich-machine-learning",
+          "tag": "v4.0.1"
+        },
+        {
+          "pinned": true,
+          "repo": "ghcr.io/immich-app/immich-server",
+          "tag": "v4.0.1"
+        },
+        {
+          "pinned": true,
+          "repo": "ghcr.io/immich-app/postgres",
+          "tag": "19-vectorchord1.5.0"
+        }
+      ],
+      "lan": true,
+      "name": "immich",
+      "namespace": "immich",
+      "public": false,
+      "stateful": true,
+      "storage": [
+        {
+          "name": "immich-db-dumps",
+          "size": "5Gi"
+        },
+        {
+          "name": "immich-library",
+          "size": "300Gi"
+        },
+        {
+          "name": "immich-ml-cache",
+          "size": "5Gi"
+        },
+        {
+          "name": "immich-postgres-data",
+          "size": "10Gi"
+        }
+      ]
+    },
+    {
       "category": "media",
       "description": "Media server for movies and shows with GPU transcoding.",
       "hosts": [
