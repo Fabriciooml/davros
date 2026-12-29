@@ -73,7 +73,7 @@ spec:
           command:
             - sh
             - -ec
-            - find /main /data \( ! -uid 1000 -o ! -gid 1000 \) -exec chown 1000:1000 {} +
+            - find /main /data \( ! -user 1000 -o ! -group 1000 \) -exec chown 1000:1000 {} +
           volumeMounts:
             - name: nextcloud-main
               mountPath: /main
