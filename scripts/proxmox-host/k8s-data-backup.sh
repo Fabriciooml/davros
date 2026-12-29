@@ -7,6 +7,9 @@ keep="${KEEP:-7}"
 stamp="${STAMP:-$(date +%Y-%m-%d)}"
 backup_mount="${BACKUP_MOUNT-/mnt/hd2tb-backup}"
 source_mount_check="${SOURCE_MOUNT_CHECK:-1}"
+# space-separated rsync exclude patterns. Nextcloud's user files (photos etc.) would outgrow the
+# fixed-size backup LV and break backups for every app; its config and DB dumps stay included.
+excludes="${EXCLUDES-*_nextcloud_nextcloud-nextcloud-data}"
 
 if ! [[ "$keep" =~ ^[1-9][0-9]*$ ]]; then
   echo "KEEP must be a positive integer, got '$keep'" >&2
@@ -40,8 +43,13 @@ for src in $sources; do
   if [ -n "$previous" ] && [ -d "$previous/$name" ]; then
     link_args=(--link-dest="$previous/$name")
   fi
+  exclude_args=()
+  read -ra patterns <<< "$excludes"
+  for pattern in "${patterns[@]}"; do
+    exclude_args+=(--exclude="$pattern")
+  done
   rsync_rc=0
-  rsync -aHAX --numeric-ids --delete "${link_args[@]}" "$src/" "$target/$name/" || rsync_rc=$?
+  rsync -aHAX --numeric-ids --delete "${exclude_args[@]}" "${link_args[@]}" "$src/" "$target/$name/" || rsync_rc=$?
   if [ "$rsync_rc" -eq 24 ]; then
     echo "warning: rsync exit 24 (some source files vanished) for $src, continuing" >&2
   elif [ "$rsync_rc" -ne 0 ]; then

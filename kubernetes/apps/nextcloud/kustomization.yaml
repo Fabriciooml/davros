@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - nextcloud-secrets.sops.yaml
+  - nextcloud-postgres-root.sops.yaml
+  - helmrepository.yaml
+  - redis.yaml
+  - db-init-job.yaml
+  - db-dump.yaml
+  - helmrelease.yaml
+  - ingressroute.yaml

@@ -628,6 +628,39 @@ window.WIKI_APPS = {
       "storage": []
     },
     {
+      "category": "data",
+      "description": "File sync, phone photo upload, calendar and contacts. The whole media pool is attached as read-write external storage. LAN only.",
+      "hosts": [
+        {
+          "host": "cloud.local.<domain>",
+          "visibility": "lan"
+        }
+      ],
+      "images": [
+        {
+          "pinned": true,
+          "repo": "postgres",
+          "tag": "16-alpine"
+        },
+        {
+          "pinned": true,
+          "repo": "redis",
+          "tag": "8-alpine"
+        }
+      ],
+      "lan": true,
+      "name": "nextcloud",
+      "namespace": "nextcloud",
+      "public": false,
+      "stateful": true,
+      "storage": [
+        {
+          "name": "nextcloud-db-dumps",
+          "size": "5Gi"
+        }
+      ]
+    },
+    {
       "category": "media",
       "description": "Seerr request portal: household asks for movies and shows here.",
       "hosts": [
@@ -867,7 +900,7 @@ window.WIKI_APPS = {
         {
           "pinned": true,
           "repo": "ghcr.io/renovatebot/renovate",
-          "tag": "45.53.0"
+          "tag": "45.56.4"
         }
       ],
       "lan": false,

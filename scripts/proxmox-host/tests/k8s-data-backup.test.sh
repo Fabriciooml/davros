@@ -84,4 +84,11 @@ DEST_ROOT="$work/dest-del" SOURCES="$work/src/appdata" KEEP=2 BACKUP_MOUNT="" SO
 [ ! -e "$work/dest-del/2026-03-01/appdata/gone.txt" ] || { echo "FAIL: same-day re-run must delete files removed from the source"; exit 1; }
 [ -f "$work/dest-del/2026-03-01/appdata/keep.txt" ] || { echo "FAIL: same-day re-run must keep files still in the source"; exit 1; }
 
+mkdir -p "$work/src/lv/pvc-1_nextcloud_nextcloud-nextcloud-data" "$work/src/lv/pvc-2_nextcloud_nextcloud-nextcloud"
+echo photo > "$work/src/lv/pvc-1_nextcloud_nextcloud-nextcloud-data/photo.jpg"
+echo cfg > "$work/src/lv/pvc-2_nextcloud_nextcloud-nextcloud/config.php"
+DEST_ROOT="$work/dest-ex" SOURCES="$work/src/lv" KEEP=2 BACKUP_MOUNT="" SOURCE_MOUNT_CHECK=0 STAMP=2026-04-01 bash "$script"
+[ ! -e "$work/dest-ex/2026-04-01/lv/pvc-1_nextcloud_nextcloud-nextcloud-data" ] || { echo "FAIL: nextcloud data dir must be excluded from the backup"; exit 1; }
+[ "$(cat "$work/dest-ex/2026-04-01/lv/pvc-2_nextcloud_nextcloud-nextcloud/config.php")" = "cfg" ] || { echo "FAIL: nextcloud html/config PVC must still be backed up"; exit 1; }
+
 echo "PASS"

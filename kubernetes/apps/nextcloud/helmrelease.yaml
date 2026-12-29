@@ -1,0 +1,95 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: nextcloud
+  namespace: nextcloud
+spec:
+  interval: 1h
+  timeout: 15m
+  chart:
+    spec:
+      chart: nextcloud
+      version: 9.4.7
+      sourceRef:
+        kind: HelmRepository
+        name: nextcloud
+        namespace: flux-system
+  values:
+    nextcloud:
+      host: cloud.local.fabriciooml.dev
+      trustedDomains:
+        - cloud.local.fabriciooml.dev
+      existingSecret:
+        enabled: true
+        secretName: nextcloud-secrets
+        usernameKey: nextcloud-username
+        passwordKey: nextcloud-password
+      # uid/gid 1000 matches the arr apps and Jellyfin so all of them can write /mnt/pool-data
+      podSecurityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        sysctls:
+          - name: net.ipv4.ip_unprivileged_port_start
+            value: "0"
+      extraEnv:
+        - name: OVERWRITEPROTOCOL
+          value: https
+        - name: OVERWRITEHOST
+          value: cloud.local.fabriciooml.dev
+        # k3s default pod CIDR; Traefik reaches Nextcloud from it
+        - name: TRUSTED_PROXIES
+          value: 10.42.0.0/16
+        - name: PHP_UPLOAD_LIMIT
+          value: 16G
+        - name: PHP_MEMORY_LIMIT
+          value: 1G
+        - name: TZ
+          value: America/Sao_Paulo
+      extraVolumes:
+        - name: pool-data
+          hostPath:
+            path: /mnt/pool-data
+            type: Directory
+      extraVolumeMounts:
+        - name: pool-data
+          mountPath: /mnt/pool-data
+    internalDatabase:
+      enabled: false
+    externalDatabase:
+      enabled: true
+      type: postgresql
+      host: postgres.postgres.svc.cluster.local
+      database: nextcloud
+      existingSecret:
+        enabled: true
+        secretName: nextcloud-secrets
+        usernameKey: db-username
+        passwordKey: db-password
+    externalRedis:
+      enabled: true
+      host: redis
+    cronjob:
+      enabled: true
+      type: cronjob
+    persistence:
+      enabled: true
+      storageClass: local-path
+      accessMode: ReadWriteOnce
+      size: 2Gi
+      # user files live on their own PVC so the nightly backup can skip them (k8s-data-backup.sh)
+      nextcloudData:
+        enabled: true
+        storageClass: local-path
+        accessMode: ReadWriteOnce
+        size: 500Gi
+    startupProbe:
+      enabled: true
+      periodSeconds: 10
+      failureThreshold: 90
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        memory: 2Gi
